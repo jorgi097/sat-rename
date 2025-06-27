@@ -18,14 +18,15 @@ months = {
 }
 
 # LIST FILES IN FOLDER
-dir = os.listdir()
-dir = [file.lower() for file in dir]
-pdfdir = [file for file in dir if file.endswith(".pdf")]
+extension = ".pdf"
+directory = "C:/Users/jgarcia/Downloads"
+directory_content = os.listdir(directory)
+pdf_files = [file for file in directory_content if file.endswith(extension)]
 
 
-for file in pdfdir:
+for file in pdf_files:
     # GET CONTENT
-    reader = PdfReader(file)
+    reader = PdfReader(directory + "/"+ file)
     number_of_pages = len(reader.pages)
     page = reader.pages[0]
     text = page.extract_text()

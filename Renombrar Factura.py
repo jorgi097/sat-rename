@@ -4,6 +4,8 @@ import os
 import time
 import tkinter as tk
 from tkinter import filedialog
+import uuid
+
 
 # DEFINE GLOBAL VARIABLES ----------------------------------------------------------------------
 extension = ".pdf"
@@ -69,9 +71,9 @@ def get_content(path, file): # GET PDF CONTENT
         pass
         
 def generate_unique_name(filename): # GENERATES UNIQUE NAME
-    timestamp = int(time.time())
+    unique_id = uuid.uuid4().hex
     base_name, extension = os.path.splitext(filename)
-    unique_name = f"{base_name}-{timestamp}{extension}"
+    unique_name = f"{base_name}-{unique_id}{extension}"
     return unique_name
 
 def rename_unique(path): # RENAME INVOICE WHIT UNIQUE NAME
