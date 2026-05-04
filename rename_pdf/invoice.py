@@ -5,6 +5,8 @@ import time
 import tkinter as tk
 from tkinter import filedialog
 import uuid
+from pdf_rename_utils import get_files, get_pdf_text, rename_with_uuid
+from pdf_rename_constants import PHRASE_USO_CFDI, ERROR_FILE_READ, ERROR_INVALID_RFC, ERROR_SELECT_FOLDER_AND_RFC
 
 
 # DEFINE GLOBAL VARIABLES ----------------------------------------------------------------------
@@ -17,15 +19,14 @@ def validate_rfc(rfc):
     return is_valid_rfc
 
 def get_invoice(path): # LIST FILES IN FOLDER
-    dir = os.listdir(path)
-    pdf_dir = [file for file in dir if file.endswith(extension)]
+    pdf_dir = get_files(path, extension, full_path=False)
     invoice_dir = []
     for file in pdf_dir:
         try:
             if is_invoice(get_content(path, file)):
                 invoice_dir.append(file)
         except TypeError:
-            print(f"El archivo {file} no se pudo leer correctamente")
+            print(ERROR_FILE_READ.format(file_name=file))
     return invoice_dir
 
 def get_date(text): # GET (YEAR-MONTH-DATE)
@@ -57,16 +58,12 @@ def get_sender_rfc(text):
     return sender_rfc
 
 def is_invoice(text): # GET FILE TYPE
-    result = "uso cfdi" in text
+    result = PHRASE_USO_CFDI in text
     return result
 
 def get_content(path, file): # GET PDF CONTENT
     try:
-        reader = PdfReader(path + file)
-        page = reader.pages[0]
-        content = page.extract_text()
-        content = content.lower()
-        return content
+        return get_pdf_text(os.path.join(path, file))
     except:
         pass
         
@@ -79,8 +76,7 @@ def generate_unique_name(filename): # GENERATES UNIQUE NAME
 def rename_unique(path): # RENAME INVOICE WHIT UNIQUE NAME
     invoices = get_invoice(path)
     for invoice in invoices:
-        unique_name = generate_unique_name(invoice)
-        os.rename(path + invoice, path + unique_name)
+        rename_with_uuid(os.path.join(path, invoice), extension)
 
 def rename_invoice(rfc, path): # MAIN FUNCTION
     invoice_dir = get_invoice(path)
@@ -132,7 +128,7 @@ def save_rfc():
     if is_valid_rfc:
         label_rfc.config(text=f"RFC: {rfc.upper()}")
     else:
-        label_rfc.config(text=f"{rfc.upper()} no es un RFC valido")
+        label_rfc.config(text=ERROR_INVALID_RFC.format(rfc=rfc.upper()))
         
         
 def rename_files():
@@ -140,9 +136,9 @@ def rename_files():
         if rfc and selected_path:
             rename_unique(selected_path), rename_invoice(rfc, selected_path)
         else:
-            rename_error.config(text="Seleccione una carpeta e ingrese un RFC valido")
+            rename_error.config(text=ERROR_SELECT_FOLDER_AND_RFC)
     else:
-        rename_error.config(text="Seleccione una carpeta e ingrese un RFC valido")
+        rename_error.config(text=ERROR_SELECT_FOLDER_AND_RFC)
 
 
 # MAIN TKINTER
