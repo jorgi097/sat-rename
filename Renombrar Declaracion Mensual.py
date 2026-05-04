@@ -19,7 +19,7 @@ months = {
 
 # LIST FILES IN FOLDER
 extension = ".pdf"
-directory = "C:/Users/jgarcia/Downloads"
+directory = "C:/Users/jorge.garcia/Downloads"
 directory_content = os.listdir(directory)
 pdf_files = [file for file in directory_content if file.endswith(extension)]
 
@@ -36,6 +36,10 @@ for file in pdf_files:
     is_acuse = "acuse de recibo" in text
     is_declaracion = "Declaración Provisional o Definitiva de Impuestos Federales".lower() in text and "acuse de recibo" not in text
 
+    if not is_acuse and not is_declaracion:
+        print(f"El archivo {file} no es un acuse de recibo ni una declaración provisional o definitiva.")
+        continue
+
     # GET MONTH
     match_month = re.search(r'período de la declaración:\s*(\w+)', text)
     month = match_month.group(1)
@@ -51,14 +55,16 @@ for file in pdf_files:
     
     if is_acuse:
         try:
-            os.rename(file, f'acuse {year}-{replace_months(month)}'.upper() + '.pdf')
+            os.rename(os.path.join(directory, file), os.path.join(directory, f'acuse {year}-{replace_months(month)}'.upper() + '.pdf'))
+            print(f"Archivo {file} renombrado a acuse {year}-{replace_months(month)}.pdf")
         except PermissionError:
             print(f"El archivo {file} esta siendo utilizado por otro progrma.")
             print(f"Cierre el programa y corra este script de nuevo.")
-    
+
     if is_declaracion:
         try:
-            os.rename(file, f'declaracion {year}-{replace_months(month)}'.upper() + '.pdf')
+            os.rename(os.path.join(directory, file), os.path.join(directory, f'declaracion {year}-{replace_months(month)}'.upper() + '.pdf'))
+            print(f"Archivo {file} renombrado a declaracion {year}-{replace_months(month)}.pdf")
         except PermissionError:
             print(f"El archivo {file} esta siendo utilizado por otro progrma.")
             print(f"Cierre el programa y corra este script de nuevo.")
